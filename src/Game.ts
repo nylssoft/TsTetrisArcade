@@ -21,7 +21,7 @@ type HighScoreEntry = {
 
 class Game {
 
-    private version: string = "1.0.3";
+    private version: string = APP_VERSION;
 
     private canvas?: HTMLCanvasElement;
     private scoreDiv?: HTMLDivElement;
@@ -531,7 +531,7 @@ class Game {
 
         this.copyrightDiv = ControlUtils.createDiv(document.body, "copyright");
         this.copyrightDiv.style.visibility = "hidden";
-        ControlUtils.create(this.copyrightDiv, "span", undefined, `Tetris Arcade ${this.version}. Copyright 2025 `);
+        ControlUtils.create(this.copyrightDiv, "span", undefined, `Tetris Arcade ${this.version}. Copyright 2026 `);
         ControlUtils.createA(this.copyrightDiv, undefined, "/view?page=copyright", "Niels Stockfleth");
 
         if (this.gameAction.getState() === "STARTSCREEN") {

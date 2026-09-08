@@ -1,10 +1,13 @@
 const path = require('path');
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
+const packageJson = require('./package.json');
 
 module.exports = {
     entry: './src/Game.ts',
     plugins: [
+        new webpack.DefinePlugin({ APP_VERSION: JSON.stringify(packageJson.version) }),
         new HtmlWebpackPlugin({title: 'Tetris (Arcade)'}),
         new CopyPlugin({patterns: [{ from: "static", to: "api/tstetris" }]}),
     ],
