@@ -22,7 +22,7 @@ body {
 .playground {
     position: absolute;
     left: 100px;
-    top: 0px;
+    top: 50px;
     background-color: black;
 }
 
@@ -37,7 +37,7 @@ body {
     background-color: black;
     position: absolute;
     left: 390px;
-    top: 0px;
+    top: 50px;
     width: 220px;
     height: 525px;
     padding-left: 10px;
@@ -46,7 +46,7 @@ body {
 .statistics {
     position: absolute;
     left: 400px;
-    top: 350px;
+    top: 400px;
     height: 178px;
     width: 120px;
 }
@@ -54,35 +54,35 @@ body {
 .arrow-left {
     position: absolute;
     left: 416px;
-    top: 205px;
+    top: 255px;
     border: 2px solid green;
 }
 
 .arrow-right {
     position: absolute;
     left: 473px;
-    top: 205px;
+    top: 255px;
     border: 2px solid green;
 }
 
 .arrow-up {
     position: absolute;
     left: 445px;
-    top: 160px;
+    top: 210px;
     border: 2px solid green;
 }
 
 .arrow-down {
     position: absolute;
     left: 445px;
-    top: 250px;
+    top: 300px;
     border: 2px solid green;
 }
 
 .gameover {
     position: absolute;
     left: 160px;
-    top: 23px;
+    top: 73px;
     color: white;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 18pt;
@@ -95,7 +95,7 @@ body {
 .newgame {
     position: absolute;
     left: 400px;
-    top: 305px;
+    top: 355px;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 11pt;
     z-index: 1;
@@ -137,7 +137,7 @@ body {
     background-color: black;
     position: absolute;
     left: 140px;
-    top: 100px;
+    top: 150px;
     width: 198px;
     height: 230px;
     padding: 10px;
@@ -155,7 +155,7 @@ input {
     background-color: black;
     position: absolute;
     left: 150px;
-    top: 100px;
+    top: 150px;
     width: 198px;
     height: 100px;
     padding-left: 10px;
@@ -165,7 +165,7 @@ input {
 .copyright {
     position: absolute;
     left: 100px;
-    top: 530px;
+    top: 580px;
     font-size: 8pt;
     font-family: Arial, Helvetica, sans-serif;
     color: lightgreen;
@@ -191,7 +191,7 @@ a {
 
     .info {
         left: 230px;
-        top: 0px;
+        top: 50px;
         width: 100px;
         height: 160px;
         padding-left: 0px;
@@ -200,44 +200,44 @@ a {
 
     .statistics {
         left: 230px;
-        top: 280px;
+        top: 330px;
         height: 116px;
         width: 100px;
     }
 
     .arrow-left {
         left: 230px;
-        top: 155px;
+        top: 205px;
         border: 2px solid green;
     }
 
     .arrow-right {
         left: 287px;
-        top: 155px;
+        top: 205px;
         border: 2px solid green;
     }
 
     .arrow-up {
         left: 258px;
-        top: 110px;
+        top: 160px;
         border: 2px solid green;
     }
 
     .arrow-down {
         left: 258px;
-        top: 200px;
+        top: 250px;
         border: 2px solid green;
     }
 
     .gameover {
         left: 30px;
-        top: 18px;
+        top: 68px;
         padding: 5pt;
     }
 
     .newgame {
         left: 230px;
-        top: 257px;
+        top: 307px;
         padding: 10pt;
     }
 
@@ -248,7 +248,7 @@ a {
     .highscores {
         font-size: 11pt;
         left: 30px;
-        top: 90px;
+        top: 140px;
         width: 170px;
         height: 230px;
         padding: 2px;
@@ -260,14 +260,14 @@ a {
 
     .addhighscore {
         left: 50px;
-        top: 90px;
+        top: 140px;
         width: 130px;
         height: 100px;
     }
 
     .copyright {
         left: 10px;
-        top: 400px;
+        top: 460px;
         font-size: 6pt;
     }
 

@@ -10,6 +10,7 @@ import { Playground } from "./Playground";
 import { Levels } from "./Levels";
 import { GameContext } from "./GameContext";
 import { DropOneRowAction, GameAction, InitLevelAction, MoveBonusAction, NewBlockAction, StartScreenAction } from "./GameActions";
+import { formatDate, initializeLocale, translate } from "./Localization";
 
 type HighScoreEntry = {
     name: string;
@@ -142,31 +143,15 @@ class Game {
     }
 
     private drawBorder(ctx: CanvasRenderingContext2D): void {
-        let x: number = 0;
-        let y: number = 0;
-        let w: number = this.pixelPerField * (this.gameContext!.playground.width + 2);
-        let h: number = this.pixelPerField - this.borderWidth;
-
-        const colStart = "#FC6600";
-        const colMiddle = "#793902";
-        const colEnd = "#FFBF00";
-
-        const g: CanvasGradient = ctx.createLinearGradient(x, y, x + w, y + h);
-        g.addColorStop(0, colStart);
-        g.addColorStop(0.5, colMiddle);
-        g.addColorStop(1, colEnd);
-
-        ctx.fillStyle = g;
-        ctx.fillRect(x, y, w, h);
-        y = this.pixelPerField * (this.gameContext!.playground.height + 1) + this.borderWidth;
-        ctx.fillRect(x, y, w, h);
-        x = 0;
-        y = this.pixelPerField - this.borderWidth;
-        w = this.pixelPerField - this.borderWidth;
-        h = this.pixelPerField * this.gameContext!.playground.height + 2 * this.borderWidth;
-        ctx.fillRect(x, y, w, h);
-        x = this.pixelPerField * (this.gameContext!.playground.width + 1) + this.borderWidth;
-        ctx.fillRect(x, y, w, h);
+        const playground = this.gameContext!.playground;
+        for (let y = 0; y <= this.pixelPerField * (playground.height + 1); y += this.pixelPerField) {
+            this.drawRect(ctx, 0, y, "BORDER");
+            this.drawRect(ctx, this.pixelPerField * (playground.width + 1), y, "BORDER");
+        }
+        for (let x = 1; x < this.pixelPerField * (playground.width + 1); x += this.pixelPerField) {
+            this.drawRect(ctx, x, 0, "BORDER");
+            this.drawRect(ctx, x, this.pixelPerField * (playground.height + 1), "BORDER");
+        }
     }
 
     private drawPlayground(ctx: CanvasRenderingContext2D): void {
@@ -320,19 +305,19 @@ class Game {
             this.gameContext.dirtyNextBlock = false;
         }
         if (this.gameContext.dirtyInfo) {
-            this.levelDiv!.textContent = `Level ${this.gameContext.level + 1}`;
-            this.scoreDiv!.textContent = `Score ${this.gameContext.score}`;
-            this.linesDiv!.textContent = `Lines ${this.gameContext.lines}`;
-            this.remainingDiv!.textContent = this.gameContext!.remainingLines > 0 ? `Remain ${this.gameContext.remainingLines}` : "";
+            this.levelDiv!.textContent = translate("INFO_LEVEL_1", this.gameContext.level + 1);
+            this.scoreDiv!.textContent = translate("INFO_SCORE_1", this.gameContext.score);
+            this.linesDiv!.textContent = translate("INFO_LINES_1", this.gameContext.lines);
+            this.remainingDiv!.textContent = this.gameContext.remainingLines > 0 ? translate("ARCADE_REMAINING", this.gameContext.remainingLines) : "";
             if (this.gameAction.getState() == "GAMEOVER") {
-                this.gameOverDiv!.textContent = "GAME OVER";
+                this.gameOverDiv!.textContent = translate("INFO_GAME_OVER");
                 this.gameOverDiv!.style.visibility = "visible";
                 this.newGameButton!.style.visibility = "visible";
                 this.copyrightDiv!.style.visibility = "visible";
                 this.showHighscoresAsync();
             }
             else if (this.gameAction.getState() == "MOVEBONUS") {
-                this.remainingDiv!.textContent = "Congrats!";
+                this.remainingDiv!.textContent = translate("ARCADE_CONGRATS");
             }
             this.gameContext.dirtyInfo = false;
         }
@@ -348,6 +333,7 @@ class Game {
         const img: HTMLImageElement = ControlUtils.create(parent, "img") as HTMLImageElement;
         if (title) {
             img.title = title;
+            img.alt = title;
         }
         img.src = url;
         img.height = size;
@@ -447,26 +433,26 @@ class Game {
     private renderTetris(parent: HTMLElement): void {
         const info: HTMLDivElement = ControlUtils.createDiv(parent, "info");
         this.levelDiv = ControlUtils.createDiv(info);
-        this.levelDiv.textContent = `Level ${this.gameContext!.level + 1}`;
+        this.levelDiv.textContent = translate("INFO_LEVEL_1", this.gameContext!.level + 1);
         this.scoreDiv = ControlUtils.createDiv(info);
-        this.scoreDiv.textContent = `Score ${this.gameContext!.score}`;
+        this.scoreDiv.textContent = translate("INFO_SCORE_1", this.gameContext!.score);
         this.linesDiv = ControlUtils.createDiv(info);
-        this.linesDiv.textContent = `Lines ${this.gameContext!.lines}`;
+        this.linesDiv.textContent = translate("INFO_LINES_1", this.gameContext!.lines);
 
         this.gameOverDiv = ControlUtils.createDiv(parent, "gameover");
         this.gameOverDiv.style.visibility = "hidden";
 
-        this.newGameButton = ControlUtils.createButton(parent, "New Game", () => { this.render(new NewBlockAction()); }, "newgame", "newgame");
+        this.newGameButton = ControlUtils.createButton(parent, translate("BUTTON_NEW_GAME"), () => { this.render(new NewBlockAction()); }, "newgame", "newgame");
         this.newGameButton.style.visibility = "hidden";
 
         const arrowDivLeft: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-left");
-        this.createImage(arrowDivLeft, arrowLeft, 32, "ArrowLeft", "Left");
+        this.createImage(arrowDivLeft, arrowLeft, 32, "ArrowLeft", translate("BUTTON_LEFT"));
         const arrowDivRight: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-right");
-        this.createImage(arrowDivRight, arrowRight, 32, "ArrowRight", "Right");
+        this.createImage(arrowDivRight, arrowRight, 32, "ArrowRight", translate("BUTTON_RIGHT"));
         const arrowDivUp: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-up");
-        this.createImage(arrowDivUp, arrowUp, 32, "ArrowUp", "Rotate");
+        this.createImage(arrowDivUp, arrowUp, 32, "ArrowUp", translate("BUTTON_ROTATE"));
         const arrowDivDown: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-down");
-        this.createImage(arrowDivDown, arrowDown, 32, "ArrowDown", "Drop");
+        this.createImage(arrowDivDown, arrowDown, 32, "ArrowDown", translate("BUTTON_DROP"));
 
         this.canvas = ControlUtils.create(parent, "canvas", "playground") as HTMLCanvasElement;
         this.canvas.width = this.pixelPerField * (this.gameContext!.playground.width + 2);
@@ -531,8 +517,7 @@ class Game {
 
         this.copyrightDiv = ControlUtils.createDiv(document.body, "copyright");
         this.copyrightDiv.style.visibility = "hidden";
-        ControlUtils.create(this.copyrightDiv, "span", undefined, `Tetris Arcade ${this.version}. Copyright 2026 `);
-        ControlUtils.createA(this.copyrightDiv, undefined, "/view?page=copyright", "Niels Stockfleth");
+        this.copyrightDiv.textContent = `Tetris Arcade ${this.version}. ${translate("TEXT_COPYRIGHT_YEAR")} ${translate("COPYRIGHT")}`;
 
         if (this.gameAction.getState() === "STARTSCREEN") {
             this.showStartScreen();
@@ -641,8 +626,10 @@ class Game {
         this.addHighScoreDiv = ControlUtils.createDiv(parent, "addhighscore");
         this.addHighScoreDiv.style.visibility = "hidden";
         const msgDiv: HTMLDivElement = ControlUtils.createDiv(this.addHighScoreDiv, undefined);
-        msgDiv.textContent = "Congrats!";
-        this.inputUsername = ControlUtils.createInputField(this.addHighScoreDiv, "Name", () => this.addHighScoreAsync(), "username-input", 10, 10);
+        msgDiv.textContent = translate("ARCADE_CONGRATS");
+        this.inputUsername = ControlUtils.createInputField(this.addHighScoreDiv, translate("TEXT_NAME"), () => this.addHighScoreAsync(), "username-input", 10, 10);
+        this.inputUsername.setAttribute("aria-label", translate("TEXT_NAME"));
+        this.inputUsername.placeholder = translate("TEXT_NAME");
         await this.renderHighScoreEntriesAsync();
     }
 
@@ -657,10 +644,9 @@ class Game {
             this.highScores.forEach(hs => {
                 const e: HTMLDivElement = ControlUtils.createDiv(this.highScoreDiv!, "highscore");
                 e.textContent = `${pos}. ${hs.name} - ${hs.score}`;
-                let lstr = "Lines";
-                if (hs.lines == 1) lstr = "Line";
-                const dstr = this.format_date_string(hs.created);
-                e.title = `Score ${hs.score}. Level ${hs.level + 1}. ${hs.lines} ${lstr}. Game at ${dstr}.`;
+                const lstr = translate(hs.lines === 1 ? "TEXT_LINE" : "TEXT_LINES");
+                const dstr = formatDate(hs.created);
+                e.title = translate("INFO_HIGHSCORE_1_2_3_4_5", hs.score, hs.level + 1, hs.lines, lstr, dstr);
                 pos++;
             });
             const state: State = this.gameAction!.getState();
@@ -668,31 +654,6 @@ class Game {
                 this.highScoreDiv!.style.visibility = "visible";
             }
         }
-    }
-
-    private format_date(dt: any, options?: any, mode?: string): string {
-        let d;
-        if (typeof dt === "string" && dt.length > 0) {
-            d = new Date(dt);
-        }
-        else if (typeof dt === "object") {
-            d = dt;
-        }
-        if (d) {
-            const locale: string = navigator.language;
-            if (mode === "time") {
-                return d.toLocaleTimeString(locale, options);
-            }
-            if (mode === "string") {
-                return d.toLocaleString(locale, options);
-            }
-            return d.toLocaleDateString(locale, options);
-        }
-        return "";
-    }    
-
-    private format_date_string(dt: any, options?: any): string {
-        return this.format_date(dt, options, "string");
     }
 
     // --- public API
@@ -716,5 +677,13 @@ class Game {
 
 const game: Game = new Game();
 
-window.onload = () => game.init();
+window.onload = () => {
+    void initializeLocale()
+        .then(() => game.init())
+        .catch(error => {
+            console.error("Tetris Arcade initialization failed:", error);
+            const message = ControlUtils.create(document.body, "p", undefined, `Tetris Arcade could not start: ${String(error)}`);
+            message.setAttribute("role", "alert");
+        });
+};
 
