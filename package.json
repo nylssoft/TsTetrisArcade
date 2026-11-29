@@ -1,33 +1,19 @@
 {
   "name": "tstetris",
   "version": "1.0.4",
-  "description": "",
+  "description": "A TypeScript Tetris arcade game",
   "private": true,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "npm run typecheck && webpack --config webpack.prod.js",
-    "build-dev": "webpack --config webpack.dev.js",
-    "watch": "webpack watch --config webpack.dev.js",
-    "start": "webpack serve --open --config webpack.dev.js",
+    "build": "npm run typecheck && vite build",
+    "start": "vite",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "Niels Stockfleth",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "devDependencies": {
-    "@types/lodash": "^4.17.25",
-    "copy-webpack-plugin": "^14.0.0",
-    "css-loader": "^7.1.5",
-    "esbuild": "^0.28.2",
-    "esbuild-loader": "^4.5.0",
-    "html-webpack-plugin": "^5.6.8",
-    "javascript-obfuscator": "^5.6.0",
-    "style-loader": "^4.0.0",
     "typescript": "^7.0.2",
-    "webpack": "^5.110.2",
-    "webpack-cli": "^7.2.3",
-    "webpack-dev-server": "^6.0.0",
-    "webpack-merge": "^6.0.1",
-    "webpack-obfuscator": "^3.6.1"
+    "vite": "^7.0.6"
   }
 }

@@ -1,21 +1,15 @@
 {
   "compilerOptions": {
-    "alwaysStrict": true,
-    "forceConsistentCasingInFileNames": true,
-    "module": "es6",
+    "target": "es2021",
+    "module": "ESNext",
     "moduleResolution": "bundler",
-    "noEmitOnError": true,
-    "noImplicitAny": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
-    "outDir": "dist",
-    "removeComments": false,
-    "rootDir": "src",
-    "skipLibCheck": true,
-    "sourceMap": true,
-    "strict": true,
-    "target": "es6"
+    "noEmit": true
   },
-  "include": [ "src" ],
-  "exclude": [ "node_modules", ".vscode" ]
+  "include": ["src"]
 }
