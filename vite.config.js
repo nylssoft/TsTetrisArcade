@@ -8,6 +8,7 @@ export default ({ mode }) => ({
         outDir: '../dist',
         emptyOutDir: true,
         target: 'es2021',
+        assetsInlineLimit: 0,
         minify: mode !== 'development',
     },
     server: {
