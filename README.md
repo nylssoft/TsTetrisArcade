@@ -8,9 +8,9 @@ Choose **New Game** to start. Use the arrow keys to move and rotate pieces; touc
 
 ## Development
 
-Use Node.js 24. Run `npm ci` to install dependencies and `npm start` to start the Vite development server on port 8080. The `/api` requests are proxied to `http://localhost:5000`; start the API server there when developing with live high scores.
+Use Node.js 24. Run `npm ci` to install dependencies and `npm start` to start the Vite development server on port 8080. The high-score table requires the live API server at `http://localhost:5000`; Vite proxies `/api` requests there.
 
-Run `npm run typecheck` to type-check the source and `npm run build` to generate the static site in `dist`. The build includes the bundled high-score data at `dist/api/tstetris/highscore`. Deploy the contents of `dist` so the game is served at `/tetrisarcade/` on stockfleth.eu, keeping the `/api/tstetris/highscore` path available to the client.
+Run `npm run typecheck` to type-check the source and `npm run build` to generate the static site in `dist`. Deploy the contents of `dist` so the game is served at `/tetrisarcade/` on stockfleth.eu, and ensure the live API server handles `/api/tstetris/highscore` for high-score display and submissions.
 
 The **Build Tetris** GitHub Actions workflow can be run manually to build the application and download the `dist` artifact.
 
