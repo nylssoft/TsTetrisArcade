@@ -1,4 +1,4 @@
-name: Build Tetris
+name: Build TsTetrisArcade
 on: workflow_dispatch
 permissions:
   contents: read
@@ -20,6 +20,6 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: tstetris-${{ github.run_number }}
+        name: tstetrisarcade-${{ github.run_number }}
         path: dist
         if-no-files-found: error

@@ -12,7 +12,7 @@ Use Node.js 24. Run `npm ci` to install dependencies and `npm start` to start th
 
 Run `npm run typecheck` to type-check the source and `npm run build` to generate the static site in `dist`. Deploy the contents of `dist` so the game is served at `/tetrisarcade/` on stockfleth.eu, and ensure the live API server handles `/api/tstetris/highscore` for high-score display and submissions.
 
-The **Build Tetris** GitHub Actions workflow can be run manually to build the application and download the `dist` artifact.
+The **Build TsTetrisArcade** GitHub Actions workflow can be run manually to build the application and download the `dist` artifact.
 
 ## License and third-party notices
 
