@@ -1,6 +1,6 @@
 # TsTetrisArcade
 
-TsTetris is a browser-based Tetris arcade game built with TypeScript and Vite. It includes keyboard and touch controls, level and score tracking, and a high-score table. It is used with [stockfleth.eu](https://stockfleth.eu/) and linked from the portal's Games page at `/tetrisarcade/`.
+TsTetrisArcade is a browser-based Tetris arcade game built with TypeScript and Vite. It includes keyboard and touch controls, level and score tracking, and a high-score table. It is used with [stockfleth.eu](https://stockfleth.eu/) and linked from the portal's Games page at `/tetrisarcade/`.
 
 ## Playing
 
