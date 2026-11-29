@@ -8,7 +8,6 @@ export default ({ mode }) => ({
         outDir: '../dist',
         emptyOutDir: true,
         target: 'es2021',
-        sourcemap: true,
         minify: mode !== 'development',
     },
     server: {
