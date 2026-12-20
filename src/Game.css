@@ -1,274 +1,214 @@
-﻿* {
-    -webkit-user-select: none;
-    /* Safari */
-    -moz-user-select: none;
-    /* Firefox */
-    -ms-user-select: none;
-    /* Internet Explorer/Edge */
+* {
     user-select: none;
-    /* supported by Chrome and Opera */
+    -webkit-user-select: none;
 }
 
-body {
-    margin: 0pt;
-    border: none;
-    background-color: black;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    color: white;
-    background-color: black;
+input,
+dialog {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.wrap-body {
+    position: relative;
+    min-height: 620px;
+    height: 90vh;
 }
 
 .playground {
     position: absolute;
     left: 100px;
     top: 50px;
-    background-color: black;
+    background: #000;
+    touch-action: none;
 }
 
-.nextblock {
-    margin: 5pt;
+.help-button {
+    position: absolute;
+    left: 100px;
+    top: 10px;
+    z-index: 1;
 }
 
 .info {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    background-color: black;
     position: absolute;
     left: 390px;
     top: 50px;
-    width: 220px;
-    height: 525px;
+    width: 230px;
+    height: 528px;
     padding-left: 10px;
+    font-size: 1rem;
+    line-height: normal;
+}
+
+.nextblock {
+    display: block;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: 28px 34px 28px;
+    grid-template-rows: repeat(3, 34px);
+    row-gap: 2px;
+    margin-top: 4px;
+}
+
+.arrow-left,
+.arrow-right,
+.arrow-up,
+.arrow-down {
+    width: 34px;
+    height: 34px;
+}
+
+.arrow-left {
+    grid-area: 2 / 1;
+}
+
+.arrow-right {
+    grid-area: 2 / 3;
+    justify-self: end;
+}
+
+.arrow-up {
+    grid-area: 1 / 2;
+}
+
+.arrow-down {
+    grid-area: 3 / 2;
+}
+
+.newgame {
+    position: relative;
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin-top: 4px;
+    z-index: 1;
+}
+
+.remainingInfo {
+    margin-top: 4px;
 }
 
 .statistics {
     position: absolute;
-    left: 400px;
-    top: 400px;
-    height: 178px;
+    bottom: 0;
+    display: block;
     width: 120px;
-}
-
-.arrow-left {
-    position: absolute;
-    left: 416px;
-    top: 255px;
-    border: 2px solid green;
-}
-
-.arrow-right {
-    position: absolute;
-    left: 473px;
-    top: 255px;
-    border: 2px solid green;
-}
-
-.arrow-up {
-    position: absolute;
-    left: 445px;
-    top: 210px;
-    border: 2px solid green;
-}
-
-.arrow-down {
-    position: absolute;
-    left: 445px;
-    top: 300px;
-    border: 2px solid green;
+    height: 178px;
 }
 
 .gameover {
     position: absolute;
     left: 160px;
     top: 73px;
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
     z-index: 1;
-    background-color: black;
-    padding: 10pt;
-    height: 60px;
+    font-size: 1.5rem;
 }
 
-.newgame {
-    position: absolute;
-    left: 400px;
-    top: 355px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
-    z-index: 1;
-    background-color: black;
-    color: lightgreen;
-    border: 2px solid lightgreen;
-    padding: 10pt;
-}
-
-.button {
-    background-color: blue;
-    border: 2px solid #008CBA;
-    color: white;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    transition-duration: 0.4s;
-    cursor: pointer;
-    font-size: 18pt;
-    margin-top: 5pt;
-    margin-right: 10pt;
-    padding: 5pt;
-}
-
-.button:hover {
-    background-color: #008CBA;
-    color: darkblue;
-}
-
-.remainingInfo {
-    margin-top: 50pt;
-    color: white;
-}
-
-.highscores {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14pt;
-    background-color: black;
+.highscores,
+.addhighscore {
     position: absolute;
     left: 140px;
     top: 150px;
     width: 198px;
-    height: 230px;
-    padding: 10px;
 }
 
-input {
-    font-size: 18pt;
-    margin-top: 10pt;
+.highscores {
+    height: 230px;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
 }
 
 .addhighscore {
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    background-color: black;
-    position: absolute;
-    left: 150px;
-    top: 150px;
-    width: 198px;
-    height: 100px;
-    padding-left: 10px;
+    min-height: 100px;
     z-index: 3;
 }
 
-.copyright {
+.game-version {
     position: absolute;
     left: 100px;
     top: 580px;
-    font-size: 8pt;
-    font-family: Arial, Helvetica, sans-serif;
-    color: lightgreen;
 }
 
-a {
-    color: lightgreen;
+@media (min-width: 481px) and (max-width: 650px) {
+    .playground,
+    .help-button,
+    .game-version {
+        left: 10px;
+    }
+
+    .info {
+        left: 310px;
+        width: min(220px, calc(100vw - 310px));
+        padding-left: 0;
+    }
+
+    .gameover,
+    .highscores,
+    .addhighscore {
+        left: 30px;
+    }
 }
 
 @media (max-width: 480px) {
-
-    .button {
-        font-size: 11pt;
+    .wrap-body {
+        min-height: 600px;
     }
 
-    body {
-        font-size: 11pt;
-    }
-
-    .playground {
+    .playground,
+    .help-button {
         left: 10px;
     }
 
     .info {
         left: 230px;
-        top: 50px;
-        width: 100px;
-        height: 160px;
-        padding-left: 0px;
-        font-size: 11pt;
+        width: min(110px, calc(100vw - 230px));
+        height: 396px;
+        padding-left: 0;
+        font-size: 0.917rem;
+        line-height: 1.1;
+    }
+
+    .nextblock {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .newgame {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.875rem;
     }
 
     .statistics {
-        left: 230px;
-        top: 330px;
+        max-width: 100%;
         height: 116px;
-        width: 100px;
-    }
-
-    .arrow-left {
-        left: 230px;
-        top: 205px;
-        border: 2px solid green;
-    }
-
-    .arrow-right {
-        left: 287px;
-        top: 205px;
-        border: 2px solid green;
-    }
-
-    .arrow-up {
-        left: 258px;
-        top: 160px;
-        border: 2px solid green;
-    }
-
-    .arrow-down {
-        left: 258px;
-        top: 250px;
-        border: 2px solid green;
     }
 
     .gameover {
         left: 30px;
         top: 68px;
-        padding: 5pt;
     }
 
-    .newgame {
-        left: 230px;
-        top: 307px;
-        padding: 10pt;
-    }
-
-    .remainingInfo {
-        margin-top: 60pt;
-    }
-
-    .highscores {
-        font-size: 11pt;
+    .highscores,
+    .addhighscore {
         left: 30px;
         top: 140px;
-        width: 170px;
-        height: 230px;
-        padding: 2px;
+        width: 190px;
     }
 
-    input {
-        font-size: 11pt;
-    }
-
-    .addhighscore {
-        left: 50px;
-        top: 140px;
-        width: 130px;
-        height: 100px;
-    }
-
-    .copyright {
+    .game-version {
         left: 10px;
         top: 460px;
-        font-size: 6pt;
     }
+}
 
+@media (max-width: 340px) {
+    .remainingInfo {
+        font-size: 0.75rem;
+        line-height: 1.15;
+    }
 }

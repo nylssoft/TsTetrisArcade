@@ -1,4 +1,5 @@
 let locale: string;
+let resolvedLanguage: "de" | "en" | undefined;
 let translations = new Map<string, string>();
 const memoryStorage = new Map<string, string>();
 
@@ -27,7 +28,8 @@ async function fetchJson(url: string): Promise<unknown> {
 }
 
 export async function initializeLocale(): Promise<void> {
-    const language = readStorage("localStorage", "locale") || readStorage("sessionStorage", "locale") || navigator.language;
+    const language = readStorage("sessionStorage", "portal-display-locale") || readStorage("localStorage", "locale") ||
+        readStorage("sessionStorage", "locale") || navigator.language;
     const localeUrl = await fetchJson(`/api/pwdman/locale/url/${encodeURIComponent(language)}`);
     if (typeof localeUrl !== "string") throw new Error("Invalid locale response: expected a URL.");
     const url = new URL(localeUrl, window.location.origin);
@@ -39,17 +41,23 @@ export async function initializeLocale(): Promise<void> {
         if (typeof value !== "string") throw new Error("Invalid locale response: expected translation strings.");
         return [key, value];
     });
-    const resolvedLanguage = url.pathname.match(/\/([^/]+)\.json$/)?.[1];
-    if (resolvedLanguage !== "de" && resolvedLanguage !== "en") {
+    const languageFromUrl = url.pathname.match(/\/([^/]+)\.json$/)?.[1];
+    if (languageFromUrl !== "de" && languageFromUrl !== "en") {
         throw new Error(`Unsupported locale file: ${url.pathname}`);
     }
     translations = new Map(values);
-    translations.set("ARCADE_REMAINING", resolvedLanguage === "de" ? "Verbleibend: {0}" : "Remaining: {0}");
-    translations.set("ARCADE_CONGRATS", resolvedLanguage === "de" ? "Glückwunsch!" : "Congrats!");
+    translations.set("ARCADE_REMAINING", languageFromUrl === "de" ? "Verbleibend: {0}" : "Remaining: {0}");
+    translations.set("ARCADE_CONGRATS", languageFromUrl === "de" ? "Glückwunsch!" : "Congrats!");
     locale = language;
+    resolvedLanguage = languageFromUrl;
     writeStorage("sessionStorage", "locale", language);
     writeStorage("localStorage", "locale", language);
     document.documentElement.lang = resolvedLanguage;
+}
+
+export function getLanguage(): "de" | "en" {
+    if (!resolvedLanguage) throw new Error("Locale has not been initialized.");
+    return resolvedLanguage;
 }
 
 export function translate(key: string, ...args: (string | number)[]): string {

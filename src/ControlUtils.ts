@@ -1,7 +1,7 @@
 ﻿export class ControlUtils {
 
-    static create(parent: HTMLElement, name: string, classid?: string, txt?: string): HTMLElement {
-        const e: HTMLElement = document.createElement(name);
+    static create<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, name: K, classid?: string, txt?: string): HTMLElementTagNameMap[K] {
+        const e = document.createElement(name);
         if (classid) {
             e.setAttribute("class", classid);
         }
@@ -13,11 +13,11 @@
     }
 
     static createDiv(parent: HTMLElement, classname?: string): HTMLDivElement {
-        return ControlUtils.create(parent, "div", classname) as HTMLDivElement;
+        return ControlUtils.create(parent, "div", classname);
     }
 
     static createA(parent: HTMLElement, classname?: string, href?: string, txt?: string): HTMLAnchorElement {
-        const a: HTMLAnchorElement = ControlUtils.create(parent, "a", classname) as HTMLAnchorElement;
+        const a = ControlUtils.create(parent, "a", classname);
         if (href) {
             a.href = href;
         }
@@ -29,9 +29,10 @@
 
     static createButton(parent: HTMLElement, txt: string, action?: (b: HTMLButtonElement) => void, value?: string, classname?: string): HTMLButtonElement {
         if (!classname) {
-            classname = "button";
+            classname = "btn btn-primary my-1 me-2";
         }
-        const b: HTMLButtonElement = ControlUtils.create(parent, "button", classname) as HTMLButtonElement;
+        const b = ControlUtils.create(parent, "button", classname);
+        b.type = "button";
         b.title = txt;
         b.textContent = txt;
         if (action) {
@@ -44,7 +45,7 @@
     }
 
     static createInputField(parent: HTMLElement, title: string, action?: (b: HTMLInputElement) => void, classname?: string, size?: number, maxlength?: number) {
-        const input: HTMLInputElement = ControlUtils.create(parent, "input", classname) as HTMLInputElement;
+        const input = ControlUtils.create(parent, "input", classname);
         input.title = title;
         input.setAttribute("type", "text");
         if (size) {
