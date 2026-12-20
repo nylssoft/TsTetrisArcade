@@ -1,6 +1,6 @@
 {
   "name": "tstetris",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "A TypeScript Tetris arcade game",
   "private": true,
   "scripts": {
@@ -12,6 +12,9 @@
   "keywords": [],
   "author": "Niels Stockfleth",
   "license": "GPL-3.0-only",
+  "dependencies": {
+    "bootstrap": "^5.3.7"
+  },
   "devDependencies": {
     "typescript": "^7.0.2",
     "vite": "^7.0.6"

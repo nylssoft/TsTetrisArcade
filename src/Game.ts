@@ -1,8 +1,10 @@
-﻿import "./Game.css";
+﻿import "bootstrap/dist/css/bootstrap.min.css";
+import "./Game.css";
 import arrowDown from "./arrow-down-3.png";
 import arrowUp from "./arrow-up-3.png";
 import arrowLeft from "./arrow-left-3.png";
 import arrowRight from "./arrow-right-3.png";
+import helpImage from "./help.png";
 import { BlockColor, BlockType, Point, State } from "./Types";
 import { ControlUtils } from "./ControlUtils";
 import { Block } from "./Blocks";
@@ -10,7 +12,8 @@ import { Playground } from "./Playground";
 import { Levels } from "./Levels";
 import { GameContext } from "./GameContext";
 import { DropOneRowAction, GameAction, InitLevelAction, MoveBonusAction, NewBlockAction, StartScreenAction } from "./GameActions";
-import { formatDate, initializeLocale, translate } from "./Localization";
+import { formatDate, getLanguage, initializeLocale, translate } from "./Localization";
+import { getHelpText } from "./Help";
 
 type HighScoreEntry = {
     name: string;
@@ -33,7 +36,9 @@ class Game {
     private canvasNextBlock?: HTMLCanvasElement;
     private canvasStatistics?: HTMLCanvasElement;
     private remainingDiv?: HTMLDivElement;
-    private copyrightDiv?: HTMLDivElement;
+    private versionDiv?: HTMLDivElement;
+    private helpDialog?: HTMLDialogElement;
+    private pausedBeforeHelp: boolean = false;
 
     // --- highscore
 
@@ -313,7 +318,7 @@ class Game {
                 this.gameOverDiv!.textContent = translate("INFO_GAME_OVER");
                 this.gameOverDiv!.style.visibility = "visible";
                 this.newGameButton!.style.visibility = "visible";
-                this.copyrightDiv!.style.visibility = "visible";
+                this.versionDiv!.style.visibility = "visible";
                 this.showHighscoresAsync();
             }
             else if (this.gameAction.getState() == "MOVEBONUS") {
@@ -328,6 +333,60 @@ class Game {
     }
 
     // --- rendering HTML elements
+
+    private updateHelp(show: boolean): void {
+        if (!show && this.helpDialog) {
+            this.helpDialog.close();
+            this.helpDialog.remove();
+            this.helpDialog = undefined;
+            this.isPaused = this.pausedBeforeHelp;
+        } else if (show && !this.helpDialog) {
+            this.pausedBeforeHelp = this.isPaused;
+            this.isPaused = true;
+            this.gameContext!.keyPressed = undefined;
+            this.gameContext!.canvasArrowUp = false;
+            this.blockTouchY = undefined;
+
+            const dialog = ControlUtils.create(document.body, "dialog", "col-11 col-md-8 col-lg-6 border-0 rounded p-3 bg-body text-body");
+            this.helpDialog = dialog;
+            dialog.setAttribute("aria-label", translate("BUTTON_HELP"));
+            dialog.addEventListener("cancel", event => {
+                event.preventDefault();
+                this.updateHelp(false);
+            });
+            dialog.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.updateHelp(false);
+                }
+            });
+            const header = ControlUtils.createDiv(dialog, "d-flex align-items-center justify-content-between gap-2 mb-3");
+            ControlUtils.create(header, "h2", "h5 mb-0", translate("BUTTON_HELP"));
+            const closeButton = ControlUtils.createButton(header, "", () => this.updateHelp(false), undefined, "btn-close");
+            const closeLabel = getLanguage() === "de" ? "Hilfe schließen" : "Close help";
+            closeButton.setAttribute("aria-label", closeLabel);
+            closeButton.title = closeLabel;
+            const content = ControlUtils.createDiv(dialog, "text-break");
+            content.innerHTML = getHelpText(getLanguage());
+            ControlUtils.create(dialog, "p", "small text-body-secondary mt-3 mb-2",
+                `${translate("TEXT_COPYRIGHT_YEAR")} ${translate("COPYRIGHT")}`);
+            ControlUtils.createButton(dialog, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false));
+            dialog.showModal();
+            closeButton.focus();
+        }
+    }
+
+    private renderHelp(parent: HTMLElement): void {
+        const button = ControlUtils.createButton(parent, "", () => this.updateHelp(true), undefined, "help-button btn p-0 border-0 bg-transparent");
+        button.setAttribute("aria-label", translate("BUTTON_HELP"));
+        button.title = translate("BUTTON_HELP");
+        const image = ControlUtils.create(button, "img");
+        image.src = helpImage;
+        image.width = 24;
+        image.height = 24;
+        image.alt = "";
+    }
 
     private createImage(parent: HTMLElement, url: string, size: number, action: string, title: string): void {
         const img: HTMLImageElement = ControlUtils.create(parent, "img") as HTMLImageElement;
@@ -431,6 +490,7 @@ class Game {
     }
 
     private renderTetris(parent: HTMLElement): void {
+        this.renderHelp(parent);
         const info: HTMLDivElement = ControlUtils.createDiv(parent, "info");
         this.levelDiv = ControlUtils.createDiv(info);
         this.levelDiv.textContent = translate("INFO_LEVEL_1", this.gameContext!.level + 1);
@@ -439,20 +499,8 @@ class Game {
         this.linesDiv = ControlUtils.createDiv(info);
         this.linesDiv.textContent = translate("INFO_LINES_1", this.gameContext!.lines);
 
-        this.gameOverDiv = ControlUtils.createDiv(parent, "gameover");
+        this.gameOverDiv = ControlUtils.createDiv(parent, "gameover bg-dark text-body border border-secondary rounded p-2");
         this.gameOverDiv.style.visibility = "hidden";
-
-        this.newGameButton = ControlUtils.createButton(parent, translate("BUTTON_NEW_GAME"), () => { this.render(new NewBlockAction()); }, "newgame", "newgame");
-        this.newGameButton.style.visibility = "hidden";
-
-        const arrowDivLeft: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-left");
-        this.createImage(arrowDivLeft, arrowLeft, 32, "ArrowLeft", translate("BUTTON_LEFT"));
-        const arrowDivRight: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-right");
-        this.createImage(arrowDivRight, arrowRight, 32, "ArrowRight", translate("BUTTON_RIGHT"));
-        const arrowDivUp: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-up");
-        this.createImage(arrowDivUp, arrowUp, 32, "ArrowUp", translate("BUTTON_ROTATE"));
-        const arrowDivDown: HTMLDivElement = ControlUtils.createDiv(parent, "arrow-down");
-        this.createImage(arrowDivDown, arrowDown, 32, "ArrowDown", translate("BUTTON_DROP"));
 
         this.canvas = ControlUtils.create(parent, "canvas", "playground") as HTMLCanvasElement;
         this.canvas.width = this.pixelPerField * (this.gameContext!.playground.width + 2);
@@ -464,13 +512,26 @@ class Game {
         this.canvas.addEventListener("touchmove", (e: TouchEvent) => e.preventDefault(), { passive: false });
 
         this.canvasNextBlock = ControlUtils.create(info, "canvas", "nextblock") as HTMLCanvasElement;
-        this.canvasNextBlock.width = this.pixelPerField * 6;
-        this.canvasNextBlock.height = this.pixelPerField * 6;
+        this.canvasNextBlock.width = this.pixelPerField * 4;
+        this.canvasNextBlock.height = this.pixelPerField * 2;
+
+        const controls = ControlUtils.createDiv(info, "controls");
+        const arrowDivLeft: HTMLDivElement = ControlUtils.createDiv(controls, "arrow-left border border-success rounded");
+        this.createImage(arrowDivLeft, arrowLeft, 32, "ArrowLeft", translate("BUTTON_LEFT"));
+        const arrowDivRight: HTMLDivElement = ControlUtils.createDiv(controls, "arrow-right border border-success rounded");
+        this.createImage(arrowDivRight, arrowRight, 32, "ArrowRight", translate("BUTTON_RIGHT"));
+        const arrowDivUp: HTMLDivElement = ControlUtils.createDiv(controls, "arrow-up border border-success rounded");
+        this.createImage(arrowDivUp, arrowUp, 32, "ArrowUp", translate("BUTTON_ROTATE"));
+        const arrowDivDown: HTMLDivElement = ControlUtils.createDiv(controls, "arrow-down border border-success rounded");
+        this.createImage(arrowDivDown, arrowDown, 32, "ArrowDown", translate("BUTTON_DROP"));
+
+        this.newGameButton = ControlUtils.createButton(info, translate("BUTTON_NEW_GAME"), () => { this.render(new NewBlockAction()); }, "newgame", "newgame btn btn-primary");
+        this.newGameButton.style.visibility = "hidden";
 
         const remainingDivInfo: HTMLDivElement = ControlUtils.createDiv(info, "remainingInfo");
         this.remainingDiv = ControlUtils.createDiv(remainingDivInfo);
 
-        this.canvasStatistics = ControlUtils.create(parent, "canvas", "statistics") as HTMLCanvasElement;
+        this.canvasStatistics = ControlUtils.create(info, "canvas", "statistics");
     }
 
     private render(startGameAction: GameAction): void {
@@ -512,12 +573,12 @@ class Game {
         };
 
         ControlUtils.removeAllChildren(document.body);
-        const mainDiv: HTMLDivElement = ControlUtils.createDiv(document.body);
+        const mainDiv: HTMLDivElement = ControlUtils.createDiv(document.body, "wrap-body");
         this.renderTetris(mainDiv);
 
-        this.copyrightDiv = ControlUtils.createDiv(document.body, "copyright");
-        this.copyrightDiv.style.visibility = "hidden";
-        this.copyrightDiv.textContent = `Tetris Arcade ${this.version}. ${translate("TEXT_COPYRIGHT_YEAR")} ${translate("COPYRIGHT")}`;
+        this.versionDiv = ControlUtils.createDiv(mainDiv, "game-version text-body-secondary");
+        this.versionDiv.style.visibility = "hidden";
+        ControlUtils.create(this.versionDiv, "small", undefined, `Tetris Arcade v${this.version}`);
 
         if (this.gameAction.getState() === "STARTSCREEN") {
             this.showStartScreen();
@@ -534,7 +595,7 @@ class Game {
         this.newGameButton!.style.visibility = "visible";
         this.gameContext!.dirtyPlayground = true;
         this.gameContext!.dirtyNextBlock = true;
-        this.copyrightDiv!.style.visibility = "visible";
+        this.versionDiv!.style.visibility = "visible";
     }
 
     private renderInit(): void {
@@ -550,6 +611,7 @@ class Game {
 
     private initKeyDownEvent(): void {
         document.addEventListener("keydown", e => {
+            if (this.ignoreKeyboardEvent(e)) return;
             if (this.isGameRunning()) {
                 if (e.key.startsWith("Arrow")) {
                     e.preventDefault();
@@ -562,6 +624,11 @@ class Game {
             }
         });
         document.addEventListener("keyup", (e) => {
+            if (this.ignoreKeyboardEvent(e)) return;
+            if (e.key === "h") {
+                this.updateHelp(true);
+                return;
+            }
             if (this.isGameRunning()) {
                 if (e.key.startsWith("Arrow")) {
                     e.preventDefault();
@@ -574,8 +641,14 @@ class Game {
                 }
                 this.gameContext!.keyPressed = undefined;
             }
-            this.isPaused = !this.isPaused && e.key == "p";
+            if (e.key === "p" && this.isGameRunning()) this.isPaused = !this.isPaused;
         });
+    }
+
+    private ignoreKeyboardEvent(event: KeyboardEvent): boolean {
+        const target = event.target;
+        return !!this.helpDialog || target instanceof HTMLElement &&
+            (target.isContentEditable || !!target.closest("input, textarea, select"));
     }
 
     // --- highscore handling
@@ -621,13 +694,13 @@ class Game {
     }
 
     private async renderHighScoresAsync(parent: HTMLElement): Promise<void> {
-        this.highScoreDiv = ControlUtils.createDiv(parent, "highscores");
+        this.highScoreDiv = ControlUtils.createDiv(parent, "highscores bg-dark text-body border border-secondary rounded p-2");
         this.highScoreDiv.style.visibility = "hidden";
-        this.addHighScoreDiv = ControlUtils.createDiv(parent, "addhighscore");
+        this.addHighScoreDiv = ControlUtils.createDiv(parent, "addhighscore bg-dark text-body border border-secondary rounded p-2");
         this.addHighScoreDiv.style.visibility = "hidden";
-        const msgDiv: HTMLDivElement = ControlUtils.createDiv(this.addHighScoreDiv, undefined);
+        const msgDiv: HTMLDivElement = ControlUtils.createDiv(this.addHighScoreDiv, "mb-2");
         msgDiv.textContent = translate("ARCADE_CONGRATS");
-        this.inputUsername = ControlUtils.createInputField(this.addHighScoreDiv, translate("TEXT_NAME"), () => this.addHighScoreAsync(), "username-input", 10, 10);
+        this.inputUsername = ControlUtils.createInputField(this.addHighScoreDiv, translate("TEXT_NAME"), () => this.addHighScoreAsync(), "form-control form-control-sm username-input", 10, 10);
         this.inputUsername.setAttribute("aria-label", translate("TEXT_NAME"));
         this.inputUsername.placeholder = translate("TEXT_NAME");
         await this.renderHighScoreEntriesAsync();
@@ -642,7 +715,7 @@ class Game {
             this.highScores = json as HighScoreEntry[];
             let pos: number = 1;
             this.highScores.forEach(hs => {
-                const e: HTMLDivElement = ControlUtils.createDiv(this.highScoreDiv!, "highscore");
+                const e: HTMLDivElement = ControlUtils.createDiv(this.highScoreDiv!, "highscore border-bottom border-secondary");
                 e.textContent = `${pos}. ${hs.name} - ${hs.score}`;
                 const lstr = translate(hs.lines === 1 ? "TEXT_LINE" : "TEXT_LINES");
                 const dstr = formatDate(hs.created);
@@ -682,7 +755,7 @@ window.onload = () => {
         .then(() => game.init())
         .catch(error => {
             console.error("Tetris Arcade initialization failed:", error);
-            const message = ControlUtils.create(document.body, "p", undefined, `Tetris Arcade could not start: ${String(error)}`);
+            const message = ControlUtils.create(document.body, "p", "alert alert-danger m-3", `Tetris Arcade could not start: ${String(error)}`);
             message.setAttribute("role", "alert");
         });
 };

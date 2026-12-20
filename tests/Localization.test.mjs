@@ -4,6 +4,7 @@ import { createServer } from "vite";
 
 let server;
 let localization;
+let help;
 let requests;
 const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
 
@@ -16,8 +17,9 @@ function storage(initial = {}) {
 }
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: "custom" });
+    server = await createServer({ server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true }, appType: "custom" });
     localization = await server.ssrLoadModule("/Localization.ts");
+    help = await server.ssrLoadModule("/Help.ts");
 });
 
 beforeEach(() => {
@@ -74,6 +76,23 @@ test("browser English locale is used when no language is saved", async () => {
     assert.equal(localization.translate("ARCADE_CONGRATS"), "Congrats!");
     assert.equal(window.localStorage.getItem("locale"), "en-US");
     assert.equal(document.documentElement.lang, "en");
+});
+
+test("portal display locale takes precedence and help uses the resolved language", async () => {
+    window.sessionStorage.setItem("portal-display-locale", "de-DE");
+    window.localStorage.setItem("locale", "en-US");
+    window.sessionStorage.setItem("locale", "fr-FR");
+    respond("en", {});
+
+    await localization.initializeLocale();
+
+    assert.equal(requests[0], "/api/pwdman/locale/url/de-DE");
+    assert.equal(localization.getLanguage(), "en");
+    assert.equal(document.documentElement.lang, "en");
+    assert.equal(window.localStorage.getItem("locale"), "de-DE");
+    assert.equal(window.sessionStorage.getItem("locale"), "de-DE");
+    assert.match(help.getHelpText(localization.getLanguage()), /Goal and levels/);
+    assert.match(help.getHelpText("de"), /Spielziel und Level/);
 });
 
 test("invalid locale responses and missing translations are reported", async () => {
