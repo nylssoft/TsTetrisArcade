@@ -15,7 +15,9 @@ const help = {
 <li><strong>L:</strong> advance to the next level and reset the score and line count.</li>
 </ul>
 <h3>Touch controls</h3>
-<p>Use the on-screen arrows. Alternatively, tap near the piece to rotate it, swipe down on it to drop, or touch to either side to move it.</p>`,
+<p>Use the on-screen arrows. Alternatively, tap near the piece to rotate it, swipe down on it to drop, or touch to either side to move it.</p>
+<h3>Gamepad controls</h3>
+<p>Use the D-pad or left stick to move. A / Cross or up rotates once per press and starts the first game. Down starts fast drop; another direction or rotation stops it. Start / Options pauses. Press a controller button to make it visible, then configure it below if needed. Release and use each selected control again to confirm it. Mappings are saved in this browser.</p>`,
     de: `<h3>Spielziel und Level</h3>
 <p>Ordne die fallenden Steine so an, dass waagerechte Reihen voll werden. Entferne die unter Verbleibend angezeigte Anzahl von Reihen, um ein Level abzuschließen. Das Ziel ist je nach Level unterschiedlich; im ersten Level sind es fünf Reihen.</p>
 <p>Nach einem abgeschlossenen Level gibt es Bonuspunkte, während sich die Markierung durch den freien Raum über dem Stapel bewegt. Das nächste Level beginnt mit einem neuen Spielfeld, manchmal mit einem vorgegebenen Muster. In späteren Leveln können auch einzelne Steine oder unvollständige Reihen hinzukommen, solange der Stapel niedrig ist.</p>
@@ -32,7 +34,9 @@ const help = {
 <li><strong>L:</strong> zum nächsten Level wechseln und Punkte sowie Reihenzahl zurücksetzen.</li>
 </ul>
 <h3>Touchsteuerung</h3>
-<p>Verwende die Pfeile auf dem Bildschirm. Alternativ tippe nahe am Stein, um ihn zu drehen, wische auf ihm nach unten, um ihn fallen zu lassen, oder berühre das Spielfeld seitlich vom Stein, um ihn zu bewegen.</p>`,
+<p>Verwende die Pfeile auf dem Bildschirm. Alternativ tippe nahe am Stein, um ihn zu drehen, wische auf ihm nach unten, um ihn fallen zu lassen, oder berühre das Spielfeld seitlich vom Stein, um ihn zu bewegen.</p>
+<h3>Gamepad-Steuerung</h3>
+<p>Bewege mit Steuerkreuz oder linkem Stick. A / Kreuz oder Oben dreht einmal pro Betätigung und startet das erste Spiel. Unten startet schnelles Fallen; eine andere Richtung oder Drehung stoppt es. Start / Options pausiert. Drücke eine Controller-Taste, damit er erkannt wird, und konfiguriere ihn bei Bedarf unten. Lass jedes gewählte Bedienelement los und betätige es zur Bestätigung erneut. Die Belegung wird in diesem Browser gespeichert.</p>`,
 };
 
 export function getHelpText(language: "de" | "en"): string {

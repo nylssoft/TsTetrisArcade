@@ -8,6 +8,8 @@ Choose **New Game** to start. Use the left and right arrows to move, up or `a` t
 
 Press `p` to pause or resume and `h` to open the built-in help. Pressing `l` advances to the next level and resets the score and line count. The high-score table is loaded from `/api/tstetris/highscore`; after a qualifying game, enter a name and press Enter to submit a score.
 
+Standard gamepads use the D-pad or left stick for movement, A / Cross or up to rotate once per press and start the first game, down for fast drop, and Start / Options to pause. Fast drop continues until another direction or rotation is pressed. Press a controller button to make it visible to the browser. Open Help to configure a standard or nonstandard controller; release and repeat each selected control to confirm it. Custom mappings are stored per device in this browser and can be removed in Help. Starting another game and entering high scores still use the on-screen or keyboard controls.
+
 The game supports English and German using the portal's saved language, or the browser language when none is saved.
 
 ## Development

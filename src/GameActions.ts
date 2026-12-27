@@ -252,6 +252,7 @@ export class SoftDropAction extends MoveDownAction {
         if (gc.keyPressed && gc.keyPressed != "ArrowDown") {
             if (gc.keyPressed != "ArrowLeft" && gc.keyPressed != "ArrowRight") {
                 gc.keyPressed = undefined;
+                gc.canvasArrowUp = false;
             }
             return new MoveDownAction();
         }

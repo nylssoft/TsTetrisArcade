@@ -14,6 +14,8 @@ import { GameContext } from "./GameContext";
 import { DropOneRowAction, GameAction, InitLevelAction, MoveBonusAction, NewBlockAction, StartScreenAction } from "./GameActions";
 import { formatDate, getLanguage, initializeLocale, translate } from "./Localization";
 import { getHelpText } from "./Help";
+import { GamepadControls, GamepadReader, parseGamepadMappings, type GamepadAction, type GamepadMapping } from "./Gamepad";
+import { GamepadSetup } from "./GamepadSetup";
 
 type HighScoreEntry = {
     name: string;
@@ -38,6 +40,17 @@ class Game {
     private remainingDiv?: HTMLDivElement;
     private versionDiv?: HTMLDivElement;
     private helpDialog?: HTMLDialogElement;
+    private gamepadSetup?: GamepadSetup;
+    private gamepadControls!: GamepadControls;
+    private gamepadMappings = new Map<string, GamepadMapping>();
+    private gamepadKey?: string;
+    private lastGamepadDirection: "left" | "right" = "left";
+    private hasStarted = false;
+    private readonly gamepadStorageKey = "tetris-arcade-gamepad-mappings";
+    private readonly gamepadReader = new GamepadReader(
+        () => Array.from(navigator.getGamepads?.() ?? []),
+        error => console.warn("Unable to read gamepads", error),
+    );
     private pausedBeforeHelp: boolean = false;
 
     // --- highscore
@@ -60,6 +73,79 @@ class Game {
 
     private lastActionTime?: DOMHighResTimeStamp;
     private lastActionElapsed: number = 0;
+
+    private saveGamepadMapping(id: string, mapping: GamepadMapping | undefined): boolean {
+        const updated = new Map(this.gamepadMappings);
+        if (mapping) updated.set(id, mapping);
+        else updated.delete(id);
+        try {
+            localStorage.setItem(this.gamepadStorageKey, JSON.stringify([...updated]));
+        } catch (error) {
+            console.error("Unable to save gamepad mapping", error);
+            return false;
+        }
+        this.gamepadControls.setMapping(id, mapping);
+        return true;
+    }
+
+    private setGamepadKey(key: string): void {
+        const context = this.gameContext!;
+        this.gamepadKey = key;
+        context.keyPressed = key;
+        context.canvasArrowUp = key === "ArrowUp";
+        context.keyPressedMax = 100;
+        context.keyPressedCount = context.keyPressedMax;
+    }
+
+    private clearGamepadKey(): void {
+        if (this.gamepadKey && this.gameContext?.keyPressed === this.gamepadKey) {
+            this.gameContext.keyPressed = undefined;
+            if (this.gamepadKey === "ArrowUp") this.gameContext.canvasArrowUp = false;
+        }
+        this.gamepadKey = undefined;
+    }
+
+    private suspendGamepad(): void {
+        this.gamepadControls.suspend();
+        this.clearGamepadKey();
+    }
+
+    private onGamepadChange(action: GamepadAction, pressed: boolean): void {
+        if (!pressed) {
+            const key = action === "left" ? "ArrowLeft" : action === "right" ? "ArrowRight" : undefined;
+            if (key && this.gamepadKey === key) {
+                if (this.gameContext?.keyPressed === key) this.gameContext.keyPressed = undefined;
+                this.gamepadKey = undefined;
+            }
+            return;
+        }
+        if (action === "pause") {
+            if (this.isGameRunning()) {
+                this.isPaused = !this.isPaused;
+                this.suspendGamepad();
+            }
+            return;
+        }
+        if (action === "rotate" && !this.hasStarted && this.gameAction?.getState() === "STARTSCREEN") {
+            this.render(new NewBlockAction());
+            return;
+        }
+        const state = this.gameAction?.getState();
+        if (this.isPaused || (state !== "MOVEDOWN" && state !== "SOFTDROP")) return;
+        if (action === "left" || action === "right") this.lastGamepadDirection = action;
+        const key = action === "left" ? "ArrowLeft" : action === "right" ? "ArrowRight" :
+            action === "rotate" ? "ArrowUp" : "ArrowDown";
+        this.setGamepadKey(key);
+    }
+
+    private restoreGamepadMovement(): void {
+        if (this.isPaused || this.gameAction?.getState() !== "MOVEDOWN" || this.gameContext!.keyPressed) return;
+        const preferred = this.lastGamepadDirection;
+        const other = preferred === "left" ? "right" : "left";
+        const direction = this.gamepadControls.isPressed(preferred) ? preferred :
+            this.gamepadControls.isPressed(other) ? other : undefined;
+        if (direction) this.setGamepadKey(direction === "left" ? "ArrowLeft" : "ArrowRight");
+    }
 
     private static readonly BLOCK_COLORS = {
         "EMPTY": { center: "#000000", leftright: "#000000", top: "#000000", bottom: "#000000" },
@@ -263,6 +349,9 @@ class Game {
 
     private draw(): void {
         window.requestAnimationFrame(() => this.draw());
+        const gamepads = this.gamepadReader.poll();
+        const focused = document.hasFocus() && !document.hidden;
+        this.gamepadSetup?.poll(gamepads, focused);
         const now: DOMHighResTimeStamp = performance.now();
         if (this.lastActionTime == undefined) {
             this.lastActionTime = now;
@@ -272,6 +361,13 @@ class Game {
         this.lastActionElapsed += now - this.lastActionTime;
         this.lastActionTime = now;
         while (this.lastActionElapsed > 16.66) {
+            const target = document.activeElement;
+            const editing = target instanceof HTMLElement &&
+                (target.isContentEditable || !!target.closest("input, textarea, select"));
+            const enabled = focused && !this.helpDialog && !editing;
+            this.gamepadControls.poll(gamepads, enabled);
+            if (!enabled) this.clearGamepadKey();
+            this.restoreGamepadMovement();
             this.actionAndDraw();
             this.lastActionElapsed -= 16.66;
         }
@@ -339,10 +435,12 @@ class Game {
             this.helpDialog.close();
             this.helpDialog.remove();
             this.helpDialog = undefined;
+            this.gamepadSetup = undefined;
             this.isPaused = this.pausedBeforeHelp;
         } else if (show && !this.helpDialog) {
             this.pausedBeforeHelp = this.isPaused;
             this.isPaused = true;
+            this.suspendGamepad();
             this.gameContext!.keyPressed = undefined;
             this.gameContext!.canvasArrowUp = false;
             this.blockTouchY = undefined;
@@ -369,6 +467,9 @@ class Game {
             closeButton.title = closeLabel;
             const content = ControlUtils.createDiv(dialog, "text-break");
             content.innerHTML = getHelpText(getLanguage());
+            const setup = ControlUtils.create(dialog, "section");
+            this.gamepadSetup = new GamepadSetup(setup, getLanguage(),
+                (id, mapping) => this.saveGamepadMapping(id, mapping), id => this.gamepadMappings.has(id));
             ControlUtils.create(dialog, "p", "small text-body-secondary mt-3 mb-2",
                 `${translate("TEXT_COPYRIGHT_YEAR")} ${translate("COPYRIGHT")}`);
             ControlUtils.createButton(dialog, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false));
@@ -399,27 +500,29 @@ class Game {
         img.width = size;
         img.addEventListener("mousedown", e => {
             e.preventDefault();
+            this.gamepadKey = undefined;
             this.gameContext!.keyPressed = action;
             this.gameContext!.keyPressedMax = 100;
             this.gameContext!.keyPressedCount = this.gameContext!.keyPressedMax;
         });
         img.addEventListener("mouseup", e => {
             e.preventDefault();
-            this.gameContext!.keyPressed = undefined;
+            if (!this.gamepadKey) this.gameContext!.keyPressed = undefined;
         });
         img.addEventListener("touchstart", e => {
             e.preventDefault();
+            this.gamepadKey = undefined;
             this.gameContext!.keyPressed = action;
             this.gameContext!.keyPressedMax = 100;
             this.gameContext!.keyPressedCount = this.gameContext!.keyPressedMax;
         });
         img.addEventListener("touchend", e => {
             e.preventDefault();
-            this.gameContext!.keyPressed = undefined;
+            if (!this.gamepadKey) this.gameContext!.keyPressed = undefined;
         });
         img.addEventListener("touchcancel", e => {
             e.preventDefault();
-            this.gameContext!.keyPressed = undefined;
+            if (!this.gamepadKey) this.gameContext!.keyPressed = undefined;
         });
     }
 
@@ -429,6 +532,7 @@ class Game {
         const touches: TouchList = e.changedTouches;
         const tetrisBlock: Block | undefined = this.gameContext!.block;
         if (touches.length === 1 && this.isGameRunning() && tetrisBlock) {
+            this.gamepadKey = undefined;
             const touch: Touch = touches[0];
             const rect: DOMRect = canvas.getBoundingClientRect();
             const tx: number = touch.clientX - rect.x;
@@ -469,6 +573,8 @@ class Game {
 
     private onCanvasTouchEnd(e: TouchEvent): void {
         e.preventDefault();
+        if (this.gamepadKey && this.blockTouchY === undefined) return;
+        this.gamepadKey = undefined;
         this.gameContext!.keyPressed = undefined;
         const touches: TouchList = e.changedTouches;
         if (this.blockTouchY && this.blockTouchY > 0 && touches.length === 1 && this.isGameRunning()) {
@@ -536,6 +642,8 @@ class Game {
 
     private render(startGameAction: GameAction): void {
 
+        if (startGameAction.getState() !== "STARTSCREEN") this.hasStarted = true;
+        this.gamepadKey = undefined;
         this.isPaused = startGameAction.getState() === "NEWBLOCK";
 
         this.gameAction = startGameAction;
@@ -613,6 +721,7 @@ class Game {
         document.addEventListener("keydown", e => {
             if (this.ignoreKeyboardEvent(e)) return;
             if (this.isGameRunning()) {
+                this.gamepadKey = undefined;
                 if (e.key.startsWith("Arrow")) {
                     e.preventDefault();
                 }
@@ -639,9 +748,12 @@ class Game {
                     this.gameContext!.lines = 0;
                     this.gameAction = new InitLevelAction(0);
                 }
-                this.gameContext!.keyPressed = undefined;
+                if (!this.gamepadKey) this.gameContext!.keyPressed = undefined;
             }
-            if (e.key === "p" && this.isGameRunning()) this.isPaused = !this.isPaused;
+            if (e.key === "p" && this.isGameRunning()) {
+                this.isPaused = !this.isPaused;
+                this.suspendGamepad();
+            }
         });
     }
 
@@ -732,6 +844,19 @@ class Game {
     // --- public API
 
     init(): void  {
+        try {
+            const stored = localStorage.getItem(this.gamepadStorageKey);
+            if (stored !== null) this.gamepadMappings = parseGamepadMappings(stored);
+        } catch (error) {
+            console.warn("Unable to load gamepad mappings", error);
+        }
+        this.gamepadControls = new GamepadControls((action, pressed) => this.onGamepadChange(action, pressed), this.gamepadMappings);
+        window.addEventListener("blur", () => this.suspendGamepad());
+        document.addEventListener("visibilitychange", () => {
+            this.lastActionTime = undefined;
+            this.lastActionElapsed = 0;
+            if (document.hidden) this.suspendGamepad();
+        });
         if (ControlUtils.isMobile()) {
             this.pixelPerField = 18;
             this.borderWidth = 2;
