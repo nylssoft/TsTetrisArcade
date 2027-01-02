@@ -245,3 +245,30 @@ dialog {
         line-height: 1.15;
     }
 }
+
+@media (min-width: 651px) {
+    .wrap-body {
+        width: 720px;
+        max-width: 100%;
+        margin: 0 auto;
+        --layout-offset: calc(50% - 360px);
+    }
+
+    .playground,
+    .game-footer {
+        left: calc(100px + var(--layout-offset));
+    }
+
+    .info {
+        left: calc(390px + var(--layout-offset));
+    }
+
+    .gameover {
+        left: calc(160px + var(--layout-offset));
+    }
+
+    .highscores,
+    .addhighscore {
+        left: calc(140px + var(--layout-offset));
+    }
+}
