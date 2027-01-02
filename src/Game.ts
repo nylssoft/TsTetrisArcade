@@ -460,7 +460,8 @@ class Game {
             const header = ControlUtils.createDiv(dialog, "help-dialog-header d-flex align-items-center justify-content-between gap-2");
             ControlUtils.create(header, "h2", "h5 mb-0", translate("BUTTON_HELP"));
             const closeButton = ControlUtils.createButton(header, "", () => this.updateHelp(false), undefined, "btn-close");
-            const closeLabel = getLanguage() === "de" ? "Hilfe schließen" : "Close help";
+            const isGerman = getLanguage() === "de";
+            const closeLabel = isGerman ? "Hilfe schließen" : "Close help";
             closeButton.setAttribute("aria-label", closeLabel);
             closeButton.title = closeLabel;
             const body = ControlUtils.createDiv(dialog, "help-dialog-body");
@@ -473,7 +474,7 @@ class Game {
                 `Copyright 2024-2027 ${translate("COPYRIGHT")}`);
             ControlUtils.create(body, "small", "d-block text-body-secondary", `Tetris Arcade v${this.version}`);
             const footer = ControlUtils.createDiv(dialog, "help-dialog-footer");
-            ControlUtils.createButton(footer, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false), undefined, "btn btn-primary");
+            ControlUtils.createButton(footer, isGerman ? "Schließen" : "Close", () => this.updateHelp(false), undefined, "btn btn-secondary");
             dialog.showModal();
             closeButton.focus();
         }
