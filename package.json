@@ -1,6 +1,6 @@
 {
   "name": "tstetris",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "A TypeScript Tetris arcade game",
   "private": true,
   "scripts": {

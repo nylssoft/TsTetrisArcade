@@ -38,7 +38,6 @@ class Game {
     private canvasNextBlock?: HTMLCanvasElement;
     private canvasStatistics?: HTMLCanvasElement;
     private remainingDiv?: HTMLDivElement;
-    private versionDiv?: HTMLDivElement;
     private helpDialog?: HTMLDialogElement;
     private gamepadSetup?: GamepadSetup;
     private gamepadControls!: GamepadControls;
@@ -414,7 +413,6 @@ class Game {
                 this.gameOverDiv!.textContent = translate("INFO_GAME_OVER");
                 this.gameOverDiv!.style.visibility = "visible";
                 this.newGameButton!.style.visibility = "visible";
-                this.versionDiv!.style.visibility = "visible";
                 this.showHighscoresAsync();
             }
             else if (this.gameAction.getState() == "MOVEBONUS") {
@@ -471,7 +469,8 @@ class Game {
             this.gamepadSetup = new GamepadSetup(setup, getLanguage(),
                 (id, mapping) => this.saveGamepadMapping(id, mapping), id => this.gamepadMappings.has(id));
             ControlUtils.create(dialog, "p", "small text-body-secondary mt-3 mb-2",
-                `${translate("TEXT_COPYRIGHT_YEAR")} ${translate("COPYRIGHT")}`);
+                `Copyright 2024-2027 ${translate("COPYRIGHT")}`);
+            ControlUtils.create(dialog, "small", "d-block text-body-secondary", `Tetris Arcade v${this.version}`);
             ControlUtils.createButton(dialog, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false));
             dialog.showModal();
             closeButton.focus();
@@ -596,7 +595,6 @@ class Game {
     }
 
     private renderTetris(parent: HTMLElement): void {
-        this.renderHelp(parent);
         const info: HTMLDivElement = ControlUtils.createDiv(parent, "info");
         this.levelDiv = ControlUtils.createDiv(info);
         this.levelDiv.textContent = translate("INFO_LEVEL_1", this.gameContext!.level + 1);
@@ -684,9 +682,8 @@ class Game {
         const mainDiv: HTMLDivElement = ControlUtils.createDiv(document.body, "wrap-body");
         this.renderTetris(mainDiv);
 
-        this.versionDiv = ControlUtils.createDiv(mainDiv, "game-version text-body-secondary");
-        this.versionDiv.style.visibility = "hidden";
-        ControlUtils.create(this.versionDiv, "small", undefined, `Tetris Arcade v${this.version}`);
+        const footer = ControlUtils.createDiv(mainDiv, "game-footer");
+        this.renderHelp(footer);
 
         if (this.gameAction.getState() === "STARTSCREEN") {
             this.showStartScreen();
@@ -703,7 +700,6 @@ class Game {
         this.newGameButton!.style.visibility = "visible";
         this.gameContext!.dirtyPlayground = true;
         this.gameContext!.dirtyNextBlock = true;
-        this.versionDiv!.style.visibility = "visible";
     }
 
     private renderInit(): void {

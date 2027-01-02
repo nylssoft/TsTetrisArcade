@@ -29,13 +29,6 @@ dialog {
     touch-action: none;
 }
 
-.help-button {
-    position: absolute;
-    left: 100px;
-    top: 10px;
-    z-index: 1;
-}
-
 .info {
     position: absolute;
     left: 390px;
@@ -134,16 +127,19 @@ dialog {
     z-index: 3;
 }
 
-.game-version {
+.game-footer {
     position: absolute;
     left: 100px;
     top: 580px;
+    width: 288px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
 }
 
 @media (min-width: 481px) and (max-width: 650px) {
     .playground,
-    .help-button,
-    .game-version {
+    .game-footer {
         left: 10px;
     }
 
@@ -165,8 +161,7 @@ dialog {
         min-height: 600px;
     }
 
-    .playground,
-    .help-button {
+    .playground {
         left: 10px;
     }
 
@@ -206,9 +201,10 @@ dialog {
         width: 190px;
     }
 
-    .game-version {
+    .game-footer {
         left: 10px;
         top: 460px;
+        width: 216px;
     }
 }
 
