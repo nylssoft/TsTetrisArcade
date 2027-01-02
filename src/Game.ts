@@ -443,7 +443,7 @@ class Game {
             this.gameContext!.canvasArrowUp = false;
             this.blockTouchY = undefined;
 
-            const dialog = ControlUtils.create(document.body, "dialog", "col-11 col-md-8 col-lg-6 border-0 rounded p-3 bg-body text-body");
+            const dialog = ControlUtils.create(document.body, "dialog", "help-dialog col-11 col-md-8 col-lg-6 border-0 rounded bg-body text-body");
             this.helpDialog = dialog;
             dialog.setAttribute("aria-label", translate("BUTTON_HELP"));
             dialog.addEventListener("cancel", event => {
@@ -457,21 +457,23 @@ class Game {
                     this.updateHelp(false);
                 }
             });
-            const header = ControlUtils.createDiv(dialog, "d-flex align-items-center justify-content-between gap-2 mb-3");
+            const header = ControlUtils.createDiv(dialog, "help-dialog-header d-flex align-items-center justify-content-between gap-2");
             ControlUtils.create(header, "h2", "h5 mb-0", translate("BUTTON_HELP"));
             const closeButton = ControlUtils.createButton(header, "", () => this.updateHelp(false), undefined, "btn-close");
             const closeLabel = getLanguage() === "de" ? "Hilfe schließen" : "Close help";
             closeButton.setAttribute("aria-label", closeLabel);
             closeButton.title = closeLabel;
-            const content = ControlUtils.createDiv(dialog, "text-break");
+            const body = ControlUtils.createDiv(dialog, "help-dialog-body");
+            const content = ControlUtils.createDiv(body, "text-break");
             content.innerHTML = getHelpText(getLanguage());
-            const setup = ControlUtils.create(dialog, "section");
+            const setup = ControlUtils.create(body, "section");
             this.gamepadSetup = new GamepadSetup(setup, getLanguage(),
                 (id, mapping) => this.saveGamepadMapping(id, mapping), id => this.gamepadMappings.has(id));
-            ControlUtils.create(dialog, "p", "small text-body-secondary mt-3 mb-2",
+            ControlUtils.create(body, "p", "small text-body-secondary mt-3 mb-2",
                 `Copyright 2024-2027 ${translate("COPYRIGHT")}`);
-            ControlUtils.create(dialog, "small", "d-block text-body-secondary", `Tetris Arcade v${this.version}`);
-            ControlUtils.createButton(dialog, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false));
+            ControlUtils.create(body, "small", "d-block text-body-secondary", `Tetris Arcade v${this.version}`);
+            const footer = ControlUtils.createDiv(dialog, "help-dialog-footer");
+            ControlUtils.createButton(footer, translate("BUTTON_CONTINUE_PLAY"), () => this.updateHelp(false), undefined, "btn btn-primary");
             dialog.showModal();
             closeButton.focus();
         }
